@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "eb46cdc4-e394-459f-b161-25745a831d5c",
+  "path": "libtv-cli",
+  "path_key": "libtv-cli",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
