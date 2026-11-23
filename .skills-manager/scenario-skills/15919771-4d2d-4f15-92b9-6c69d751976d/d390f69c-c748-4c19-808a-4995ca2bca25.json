@@ -3,5 +3,9 @@
   "scenario_id": "15919771-4d2d-4f15-92b9-6c69d751976d",
   "skill_id": "d390f69c-c748-4c19-808a-4995ca2bca25",
   "sort_order": 1,
-  "tools": {}
+  "tools": {
+    "antigravity": true,
+    "cursor": true,
+    "deepseek_harness": true
+  }
 }

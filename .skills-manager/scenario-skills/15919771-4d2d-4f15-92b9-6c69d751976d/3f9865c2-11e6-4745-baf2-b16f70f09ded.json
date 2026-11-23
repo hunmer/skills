@@ -4,6 +4,7 @@
   "skill_id": "3f9865c2-11e6-4745-baf2-b16f70f09ded",
   "sort_order": 4,
   "tools": {
+    "antigravity": true,
     "cursor": true,
     "deepseek_harness": true
   }
