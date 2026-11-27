@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "ea38e13e-232c-4e0d-a7c4-cc54f81146b6",
+  "path": "improve",
+  "path_key": "improve",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/shadcn/improve",
+    "subpath": "skills\\improve",
+    "branch": null
+  }
+}
