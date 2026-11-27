@@ -13,7 +13,13 @@
     "gemini_cli": true,
     "github_copilot": true,
     "grok": true,
+    "hermes": true,
+    "iflow": true,
     "kimi": true,
+    "kiro": true,
+    "omp_agent": true,
+    "openclaw": true,
+    "opencode": true,
     "workbuddy": true,
     "zcode": true
   }
