@@ -5,6 +5,7 @@
   "sort_order": 3,
   "tools": {
     "antigravity": true,
+    "codex": true,
     "cursor": true,
     "deepseek_harness": true
   }
