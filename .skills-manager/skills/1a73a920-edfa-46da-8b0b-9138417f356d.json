@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "1a73a920-edfa-46da-8b0b-9138417f356d",
+  "path": "gameuidatabase",
+  "path_key": "gameuidatabase",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
