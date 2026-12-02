@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scenario_id": "15919771-4d2d-4f15-92b9-6c69d751976d",
+  "skill_id": "1a73a920-edfa-46da-8b0b-9138417f356d",
+  "sort_order": 1,
+  "tools": {
+    "antigravity": true,
+    "codex": true,
+    "cursor": true,
+    "deepseek_harness": true,
+    "zcode": true
+  }
+}

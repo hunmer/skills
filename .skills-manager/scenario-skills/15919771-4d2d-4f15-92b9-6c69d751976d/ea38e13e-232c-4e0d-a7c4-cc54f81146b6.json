@@ -2,11 +2,12 @@
   "schema_version": 1,
   "scenario_id": "15919771-4d2d-4f15-92b9-6c69d751976d",
   "skill_id": "ea38e13e-232c-4e0d-a7c4-cc54f81146b6",
-  "sort_order": 1,
+  "sort_order": 2,
   "tools": {
     "antigravity": true,
     "codex": true,
     "cursor": true,
-    "deepseek_harness": true
+    "deepseek_harness": true,
+    "zcode": true
   }
 }
