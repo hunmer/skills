@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "f1e3c78d-4211-4c4e-98d1-a38c0954337e",
+  "path": "openchatcut",
+  "path_key": "openchatcut",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/0xsline/OpenChatCut/tree/main/skills/openchatcut",
+    "subpath": "skills\\openchatcut",
+    "branch": "main"
+  }
+}
