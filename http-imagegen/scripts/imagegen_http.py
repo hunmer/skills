@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Direct OpenAI-compatible image generation and editing with stdlib only."""
+"""Direct Gemini and OpenAI-compatible image generation and editing with stdlib only."""
 
 import argparse
 import base64
 import json
+import math
+import mimetypes
+import re
 import os
 import pathlib
 import ssl
@@ -15,8 +18,6 @@ import uuid
 
 SSL_CONTEXT = ssl.create_default_context()
 SSL_CONTEXT.options |= getattr(ssl, "OP_IGNORE_UNEXPECTED_EOF", 0)
-SSL_CONTEXT.check_hostname = False
-SSL_CONTEXT.verify_mode = ssl.CERT_NONE
 
 RETRIES = 2
 RETRY_DELAY = 2
@@ -82,6 +83,53 @@ def credentials() -> tuple[str, str]:
     return key, base
 
 
+def gemini(args: argparse.Namespace) -> None:
+    key, base = credentials()
+    model = args.model.removeprefix("models/")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+        raise ValueError("Invalid Gemini model name.")
+    base = base.rstrip("/").removesuffix("/v1").removesuffix("/v1beta")
+    url = f"{base}/v1beta/models/{model}:generateContent"
+    if getattr(args, "n", 1) != 1:
+        raise ValueError("Gemini supports one output per invocation.")
+    parts = [{"text": args.prompt}]
+    for path in getattr(args, "image", []):
+        mime = mimetypes.guess_type(str(path))[0]
+        if mime not in {"image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"}:
+            raise ValueError(f"Unsupported Gemini image type: {path}")
+        raw = path.read_bytes()
+        data = f"<{len(raw)} bytes>" if args.dry_run else base64.b64encode(raw).decode()
+        parts.append({"inlineData": {"mimeType": mime, "data": data}})
+    config = {"responseModalities": ["TEXT", "IMAGE"]}
+    if args.size:
+        match = re.fullmatch(r"([1-9][0-9]*)[x:]([1-9][0-9]*)", args.size)
+        if not match:
+            raise ValueError("Use --size WIDTHxHEIGHT or W:H for Gemini.")
+        w, h = map(int, match.groups())
+        d = math.gcd(w, h)
+        config["imageConfig"] = {"aspectRatio": f"{w // d}:{h // d}"}
+    payload = {"contents": [{"role": "user", "parts": parts}], "generationConfig": config}
+    if args.dry_run:
+        print(json.dumps({"url": url, "payload": payload, "out": str(args.out)}, indent=2))
+        return
+    result = request(url, {"x-goog-api-key": key, "Content-Type": "application/json"},
+                     json.dumps(payload).encode())
+    reasons = []
+    for candidate in result.get("candidates", []):
+        reasons.append(candidate.get("finishReason", "unknown"))
+        for part in candidate.get("content", {}).get("parts", []):
+            item = part.get("inlineData") or part.get("inline_data") or {}
+            mime = item.get("mimeType") or item.get("mime_type", "")
+            if not part.get("thought") and mime.startswith("image/") and item.get("data"):
+                raw = base64.b64decode(item["data"], validate=True)
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                args.out.write_bytes(raw)
+                print(f"IMAGE_SAVED={mime}:{args.out}")
+                return
+    reason = result.get("promptFeedback", {}).get("blockReason") or ", ".join(reasons)
+    raise RuntimeError(f"Gemini returned no image ({reason or 'unknown reason'}).")
+
+
 def generate(args: argparse.Namespace) -> None:
     key, base = credentials()
     url = endpoint(base, "/images/generations")
@@ -128,7 +176,7 @@ def main() -> int:
     gen = sub.add_parser("generate")
     gen.add_argument("--prompt", required=True)
     gen.add_argument("--model", default="gpt-image-2")
-    gen.add_argument("--size", default="1024x1024")
+    gen.add_argument("--size")
     gen.add_argument("--quality", default="medium")
     gen.add_argument("--n", type=int, default=1)
     gen.add_argument("--output-format", default="png")
@@ -139,13 +187,17 @@ def main() -> int:
     edit_parser.add_argument("--image", type=pathlib.Path, action="append", required=True)
     edit_parser.add_argument("--prompt", required=True)
     edit_parser.add_argument("--model", default="gpt-image-2")
-    edit_parser.add_argument("--size", default="1024x1024")
+    edit_parser.add_argument("--size")
     edit_parser.add_argument("--out", type=pathlib.Path, required=True)
     edit_parser.add_argument("--dry-run", action="store_true")
     edit_parser.set_defaults(func=edit)
     args = parser.parse_args()
     try:
-        args.func(args)
+        if args.model.removeprefix("models/").startswith(("gemini-", "nano-banana-")):
+            gemini(args)
+        else:
+            args.size = args.size or "1024x1024"
+            args.func(args)
     except (RuntimeError, OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

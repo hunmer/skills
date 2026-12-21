@@ -1,20 +1,33 @@
 ---
 name: http-imagegen
-description: Generate and edit raster images through an OpenAI-compatible HTTP image endpoint using IMAGEGEN_OPENAI_API_KEY and IMAGEGEN_OPENAI_BASE_URL. Use when image generation must bypass the built-in image tool or SDK, especially with custom proxies such as api.hyhawang.com, gpt-image-2, synchronous generations, or image edits.
+description: Generate and edit raster images through Gemini native or OpenAI-compatible HTTP endpoints using IMAGEGEN_OPENAI_API_KEY and IMAGEGEN_OPENAI_BASE_URL. Use when image generation must bypass the built-in image tool or SDK, especially with custom proxies such as api.hyhawang.com, gpt-image-2, synchronous generations, or image edits.
 ---
 
 # HTTP Imagegen
 
 Use the bundled `scripts/imagegen_http.py` for every request. It uses Python's
 standard library and sends requests directly to `/v1/images/generations` or
-`/v1/images/edits`, avoiding SDK-specific behavior and streaming issues.
+`/v1/images/edits`, or Gemini native `/v1beta/models/{model}:generateContent`.
 
 ## Credentials
 
 Read `IMAGEGEN_OPENAI_API_KEY` and `IMAGEGEN_OPENAI_BASE_URL` from the
-environment. Never print or request the key value. If the base URL has no
-`/v1` suffix, the script adds it. The endpoint must accept OpenAI-compatible
-image requests and the selected model, normally `gpt-image-2`.
+environment. Never print or request the key value. The script normalizes the API version for the selected protocol.
+
+## Gemini native generation and editing
+
+Models starting with `gemini-` or `nano-banana-` use Gemini native requests
+with x-goog-api-key. An optional models/ prefix is accepted. No fallback.
+
+```bash
+python3 scripts/imagegen_http.py generate --model gemini-nano-banana-3 --prompt "A ceramic mug" --size 16:9 --out outputs/mug.png
+python3 scripts/imagegen_http.py edit --model gemini-nano-banana-3 --image outputs/mug.png --prompt "Make the mug blue" --out outputs/blue.png
+```
+
+Repeat --image for ordered references. Omit --size for model defaults.
+WIDTHxHEIGHT is reduced to an aspect ratio only. Use a model-supported ratio.
+Quality and output-format are OpenAI-only. Gemini saves the first final image
+in its original encoding and prints its MIME type. Dry runs omit image bytes.
 
 ## Generate
 
